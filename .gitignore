@@ -1,0 +1,22 @@
+# Credentials & environment
+backend/.env
+.env
+.env.local
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS generated files
+.DS_Store
+
+# Large model weights
+*.pt
+backend/weights/*.pt
+best (1).pt
+
+# Evidence database and logs
+backend/vioscan.db
+backend/evidence/
+*.log
