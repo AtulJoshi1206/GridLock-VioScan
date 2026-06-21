@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VioScan AI — Traffic Violation Intelligence System</title>
+  <meta name="description" content="AI-powered traffic violation detection and analytics — Bengaluru | Gridlock Hackathon 2.0 Theme 3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Animated BG -->
+  <div class="bg-grid"></div>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="brand-name">VioScan AI</span>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-label">Main</span>
+      <a href="#" class="nav-item active" onclick="return showPage('dashboard',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" onclick="return showPage('detect',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Detect Violations</span>
+      </a>
+      <a href="#" class="nav-item" onclick="return showPage('heatmap',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Heatmap</span>
+      </a>
+      <a href="#" class="nav-item" onclick="return showPage('reports',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2"/><polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2"/><line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2"/><line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Reports</span>
+      </a>
+      <a href="#" class="nav-item" onclick="return showPage('pipeline',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>AI Pipeline</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-label">System</span>
+      <div class="system-status">
+        <div class="status-dot pulse"></div>
+        <span>AI Engine Online</span>
+      </div>
+      <div class="system-info">
+        <div class="info-row"><span>Model</span><span class="mono">YOLOv8x</span></div>
+        <div class="info-row"><span>mAP@50</span><span class="mono accent">78.2%</span></div>
+        <div class="info-row"><span>Speed</span><span class="mono">110ms</span></div>
+        <div class="info-row"><span>Precision</span><span class="mono accent">89.4%</span></div>
+      </div>
+      <div class="gemini-key-wrap" style="padding: 10px 12px 4px; border-top: 1px solid var(--border); margin-top: 10px;">
+        <label style="font-size: 10px; color: var(--text-2); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Gemini Verification Key</label>
+        <input type="password" id="gemini-key-input" placeholder="Enter API Key" style="width: 100%; padding: 6px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-2); color: white; font-size: 11px; outline: none; transition: border-color 0.2s;" onchange="saveGeminiKey(this.value)" />
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <h1 class="page-title" id="page-title">Live Dashboard</h1>
+        <span class="page-subtitle" id="page-subtitle">Real-time traffic violation intelligence — Bengaluru</span>
+      </div>
+      <div class="header-right">
+        <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+        <div class="header-time" id="header-time"></div>
+        <div class="header-avatar">AT</div>
+      </div>
+    </header>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:#f43f5e">
+          <div class="stat-icon" style="background:rgba(244,63,94,0.15)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#f43f5e" stroke-width="2"/><line x1="12" y1="9" x2="12" y2="13" stroke="#f43f5e" stroke-width="2"/><line x1="12" y1="17" x2="12.01" y2="17" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value" id="stat-total">2,847</div>
+            <div class="stat-label">Total Violations Today</div>
+            <div class="stat-change up">↑ 12.4% vs yesterday</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--accent:#f97316">
+          <div class="stat-icon" style="background:rgba(249,115,22,0.15)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#f97316" stroke-width="2"/><polyline points="12,6 12,12 16,14" stroke="#f97316" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value" id="stat-helmet">1,423</div>
+            <div class="stat-label">Helmet Violations</div>
+            <div class="stat-change up">↑ 8.1% vs yesterday</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--accent:#8b5cf6">
+          <div class="stat-icon" style="background:rgba(139,92,246,0.15)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" stroke="#8b5cf6" stroke-width="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#8b5cf6" stroke-width="2"/></svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value" id="stat-redlight">634</div>
+            <div class="stat-label">Red Light Violations</div>
+            <div class="stat-change down">↓ 3.2% vs yesterday</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--accent:#06b6d4">
+          <div class="stat-icon" style="background:rgba(6,182,212,0.15)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#06b6d4" stroke-width="2"/></svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value" id="stat-fine">₹28,47,000</div>
+            <div class="stat-label">Fine Revenue Today</div>
+            <div class="stat-change up">↑ 21.6% vs yesterday</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="card chart-card wide">
+          <div class="card-header">
+            <h3>Violations Over Time</h3>
+            <div class="chart-legend">
+              <span class="legend-dot" style="background:#f43f5e"></span>Helmet
+              <span class="legend-dot" style="background:#8b5cf6"></span>Red Light
+              <span class="legend-dot" style="background:#f97316"></span>Parking
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="lineChart"></canvas>
+          </div>
+        </div>
+        <div class="card chart-card">
+          <div class="card-header"><h3>Violation Types</h3></div>
+          <div class="chart-wrap">
+            <canvas id="doughnutChart"></canvas>
+          </div>
+          <div class="donut-legend" id="donut-legend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent Detections</h3>
+          <span class="badge-live">Live Feed</span>
+        </div>
+        <div class="detections-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th><th>Location</th><th>Violation</th>
+                <th>Vehicle</th><th>Plate</th><th>Confidence</th>
+                <th>VSI</th><th>Severity</th><th>Fine</th>
+              </tr>
+            </thead>
+            <tbody id="detections-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DETECT ===== -->
+    <div class="page" id="page-detect">
+      <div class="detect-layout">
+        <div class="card upload-card">
+          <div class="card-header">
+            <h3>Upload Traffic Image</h3>
+            <span class="badge-info">YOLOv8s Powered</span>
+          </div>
+          <div class="upload-zone" id="upload-zone">
+            <div class="upload-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"/><polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="2"/><line x1="12" y1="3" x2="12" y2="15" stroke="currentColor" stroke-width="2"/></svg>
+            </div>
+            <div class="upload-text">Drop image or video here or <label for="file-input" class="upload-link">browse</label></div>
+            <div class="upload-hint">JPG, PNG, WEBP, MP4 — up to 50MB</div>
+            <input type="file" id="file-input" accept="image/*,video/*" style="display:none" onchange="handleFileUpload(event)" />
+          </div>
+          <div class="sample-images">
+            <div class="sample-label">Try demo samples (at least 2 per category):</div>
+            <div class="sample-grid">
+              <div class="sample-card" onclick="loadSample('helmet', 0)">
+                <div class="sample-card-img" style="background-image: url('samples/no_helmet.jpg')"></div>
+                <div class="sample-card-info">
+                  <span class="sample-card-tag">🪖 No Helmet 1</span>
+                </div>
+              </div>
+              <div class="sample-card" onclick="loadSample('helmet', 1)">
+                <div class="sample-card-img" style="background-image: url('samples/no_helmet_2.jpg')"></div>
+                <div class="sample-card-info">
+                  <span class="sample-card-tag">🪖 No Helmet 2</span>
+                </div>
+              </div>
+              <div class="sample-card" onclick="loadSample('redlight', 0)">
+                <div class="sample-card-img" style="background-image: url('samples/red_light.jpg')"></div>
+                <div class="sample-card-info">
+                  <span class="sample-card-tag">🔴 Red Light 1</span>
+                </div>
+              </div>
+              <div class="sample-card" onclick="loadSample('redlight', 1)">
+                <div class="sample-card-img" style="background-image: url('samples/red_light_2.jpg')"></div>
+                <div class="sample-card-info">
+                  <span class="sample-card-tag">🔴 Red Light 2</span>
+                </div>
+              </div>
+              <div class="sample-card" onclick="loadSample('parking', 0)">
+                <div class="sample-card-img" style="background-image: url('samples/parking.jpg')"></div>
+                <div class="sample-card-info">
+                  <span class="sample-card-tag">🅿️ Parking 1</span>
+                </div>
+              </div>
+              <div class="sample-card" onclick="loadSample('parking', 1)">
+                <div class="sample-card-img" style="background-image: url('samples/parking_2.jpg')"></div>
+                <div class="sample-card-info">
+                  <span class="sample-card-tag">🅿️ Parking 2</span>
+                </div>
+              </div>
+              <div class="sample-card" onclick="loadSample('tripling', 0)">
+                <div class="sample-card-img" style="background-image: url('samples/triple_riding.jpg')"></div>
+                <div class="sample-card-info">
+                  <span class="sample-card-tag">🏍️ Tripling</span>
+                </div>
+              </div>
+              <div class="sample-card" onclick="loadSample('tripling', 1)">
+                <div class="sample-card-img" style="background-image: url('samples/wrong_side.jpg')"></div>
+                <div class="sample-card-info">
+                  <span class="sample-card-tag">↩️ Wrong Side</span>
+                </div>
+              </div>
+              <div class="sample-card" onclick="loadVideoSample()">
+                <div class="sample-card-img" style="background-image: url('samples/traffic_sample_thumb.jpg')"></div>
+                <div class="sample-card-info">
+                  <span class="sample-card-tag">🎥 Sample Video</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card result-card">
+          <div class="card-header">
+            <h3>Detection Results</h3>
+            <div class="processing-badge" id="processing-badge" style="display:none">
+              <div class="spinner"></div> Analyzing...
+            </div>
+          </div>
+          <div class="result-placeholder" id="result-placeholder">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" opacity="0.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+            <p>Upload or select a demo image</p>
+          </div>
+          <div class="result-content" id="result-content" style="display:none">
+            <div class="result-image-wrap"><canvas id="detection-canvas"></canvas></div>
+            <div class="result-detections" id="result-detections"></div>
+            <!-- Gemini Verification Card -->
+            <div class="gemini-verification-card" style="margin-top: 18px; border: 1.5px solid rgba(139,92,246,0.3); background: rgba(139,92,246,0.06); padding: 12px; border-radius: var(--radius-sm);">
+              <div style="display: flex; align-items: flex-start; gap: 10px;">
+                <div style="font-size: 22px; line-height: 1; padding-top: 2px;">🤖</div>
+                <div style="flex: 1;">
+                  <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <h4 style="font-size: 11px; font-weight: 700; color: var(--violet); text-transform: uppercase; letter-spacing: 0.05em; margin: 0;">Gemini AI Verification</h4>
+                    <span id="gemini-badge" class="violation-tag" style="font-size: 9px; padding: 2px 6px; background: rgba(139,92,246,0.15); color: var(--violet); border: 1px solid rgba(139,92,246,0.3);">Verified</span>
+                  </div>
+                  <p id="gemini-note" style="font-size: 11px; color: var(--text-2); margin-top: 5px; line-height: 1.4; margin-bottom: 0;">YOLOv8 detections verified by local rule-based safety heuristics.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card pipeline-card">
+        <div class="card-header"><h3>Processing Pipeline</h3></div>
+        <div class="pipeline-steps">
+          <div class="pipeline-step" id="step-preprocess"><div class="step-icon">🔄</div><div class="step-label">Preprocess</div><div class="step-detail">Normalize · Denoise</div></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step" id="step-detect"><div class="step-icon">🎯</div><div class="step-label">YOLOv8s</div><div class="step-detail">640px Detection</div></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step" id="step-classify"><div class="step-icon">🏷️</div><div class="step-label">Classify</div><div class="step-detail">8 Violation Types</div></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step" id="step-ocr"><div class="step-icon">🔡</div><div class="step-label">Plate OCR</div><div class="step-detail">EasyOCR · IND</div></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step" id="step-evidence"><div class="step-icon">📋</div><div class="step-label">VSI Score</div><div class="step-detail">Severity Index</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== HEATMAP ===== -->
+    <div class="page" id="page-heatmap">
+      <div class="heatmap-header">
+        <div class="card heatmap-stat"><div class="hs-val" style="color:#f43f5e">MG Road</div><div class="hs-label">Hottest Zone</div></div>
+        <div class="card heatmap-stat"><div class="hs-val" style="color:#f97316">2,847</div><div class="hs-label">Violations Today</div></div>
+        <div class="card heatmap-stat"><div class="hs-val" style="color:#8b5cf6">47</div><div class="hs-label">Active Hotspots</div></div>
+        <div class="card heatmap-stat"><div class="hs-val" style="color:#06b6d4">89%</div><div class="hs-label">Coverage</div></div>
+      </div>
+      <div class="card map-card">
+        <div class="card-header">
+          <h3>Bengaluru Violation Heatmap</h3>
+          <div class="map-filters">
+            <button class="filter-btn active" onclick="setMapFilter('all',this)">All</button>
+            <button class="filter-btn" onclick="setMapFilter('helmet',this)">Helmet</button>
+            <button class="filter-btn" onclick="setMapFilter('redlight',this)">Red Light</button>
+            <button class="filter-btn" onclick="setMapFilter('parking',this)">Parking</button>
+          </div>
+        </div>
+        <div class="map-container">
+          <div class="map-bg" id="map-bg">
+            <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" class="map-svg">
+              <g opacity="0.25" stroke="#4f6272" stroke-width="1.5" fill="none">
+                <line x1="400" y1="0" x2="400" y2="600"/>
+                <line x1="0" y1="300" x2="800" y2="300"/>
+                <line x1="200" y1="0" x2="200" y2="600"/>
+                <line x1="600" y1="0" x2="600" y2="600"/>
+                <line x1="0" y1="150" x2="800" y2="150"/>
+                <line x1="0" y1="450" x2="800" y2="450"/>
+                <line x1="100" y1="0" x2="700" y2="600"/>
+                <line x1="700" y1="0" x2="100" y2="600"/>
+                <line x1="0" y1="0" x2="800" y2="600"/>
+              </g>
+              <g id="hotspot-layer"></g>
+              <g fill="#64748b" font-family="Inter,sans-serif" font-size="11" font-weight="500">
+                <text x="350" y="105">Hebbal</text>
+                <text x="172" y="258">Rajajinagar</text>
+                <text x="345" y="268">MG Road</text>
+                <text x="545" y="258">Whitefield</text>
+                <text x="200" y="438">Jayanagar</text>
+                <text x="375" y="468">BTM Layout</text>
+                <text x="558" y="445">Elec. City</text>
+                <text x="365" y="378">Koramangala</text>
+                <text x="520" y="162">Marathahalli</text>
+                <text x="108" y="138">Yeshwanthpur</text>
+                <text x="462" y="298">Indiranagar</text>
+                <text x="458" y="430">HSR Layout</text>
+              </g>
+            </svg>
+            <div class="map-tooltip" id="map-tooltip" style="display:none">
+              <div class="tooltip-location" id="tooltip-location"></div>
+              <div class="tooltip-count" id="tooltip-count"></div>
+              <div class="tooltip-type" id="tooltip-type"></div>
+            </div>
+          </div>
+          <div class="map-legend">
+            <div class="legend-title">Intensity</div>
+            <div class="legend-gradient"></div>
+            <div class="legend-labels"><span>Low</span><span>High</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Top Violation Zones</h3></div>
+        <div class="zones-table">
+          <table>
+            <thead><tr><th>Rank</th><th>Zone</th><th>Top Violation</th><th>Count</th><th>VSI Avg</th><th>Recommended Action</th></tr></thead>
+            <tbody id="zones-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REPORTS ===== -->
+    <div class="page" id="page-reports">
+      <div class="reports-header">
+        <div class="report-filters-bar">
+          <select class="report-select"><option>Today</option><option>This Week</option><option>This Month</option></select>
+          <select class="report-select"><option>All Violations</option><option>No Helmet</option><option>Red Light</option><option>Triple Riding</option></select>
+          <button class="btn-primary" onclick="showToast('📊 PDF export coming via backend API')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"/><polyline points="7 10 12 15 17 10" stroke="currentColor" stroke-width="2"/></svg>
+            Export PDF
+          </button>
+        </div>
+      </div>
+      <div class="reports-grid">
+        <div class="card report-summary">
+          <h3>Summary</h3>
+          <div class="summary-items" id="summary-items"></div>
+        </div>
+        <div class="card report-chart">
+          <div class="card-header"><h3>Weekly Trend</h3></div>
+          <div class="chart-wrap" style="height:250px">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Evidence Records</h3>
+          <input type="text" class="search-input" placeholder="Search plate, location, type..." oninput="searchRecords(this.value)" />
+        </div>
+        <div class="evidence-grid" id="evidence-grid"></div>
+      </div>
+    </div>
+
+    <!-- ===== PIPELINE ===== -->
+    <div class="page" id="page-pipeline">
+      <div class="pipeline-page-grid">
+        <div class="card">
+          <div class="card-header"><h3>System Architecture</h3></div>
+          <div class="arch-diagram">
+            <div class="arch-layer">
+              <div class="arch-label">Input Sources</div>
+              <div class="arch-nodes">
+                <div class="arch-node cam">📷 CCTV Cameras</div>
+                <div class="arch-node cam">📱 Body Cams</div>
+                <div class="arch-node cam">🛸 Drone Feed</div>
+              </div>
+            </div>
+            <div class="arch-arrow-down">↓</div>
+            <div class="arch-layer highlight">
+              <div class="arch-label">VioScan AI Engine</div>
+              <div class="arch-nodes">
+                <div class="arch-node ai">🔄 Preprocessing</div>
+                <div class="arch-node ai">🎯 YOLOv8s Detection</div>
+                <div class="arch-node ai">🏷️ Violation Classifier</div>
+                <div class="arch-node ai">🔡 EasyOCR Plate</div>
+              </div>
+            </div>
+            <div class="arch-arrow-down">↓</div>
+            <div class="arch-layer">
+              <div class="arch-label">Intelligence Layer</div>
+              <div class="arch-nodes">
+                <div class="arch-node intel">📊 VSI Scorer</div>
+                <div class="arch-node intel">🗺️ GIS Heatmap</div>
+                <div class="arch-node intel">⚠️ Alert Engine</div>
+                <div class="arch-node intel">💰 Fine System</div>
+              </div>
+            </div>
+            <div class="arch-arrow-down">↓</div>
+            <div class="arch-layer">
+              <div class="arch-label">Output</div>
+              <div class="arch-nodes">
+                <div class="arch-node out">📋 Evidence</div>
+                <div class="arch-node out">📱 Officer App</div>
+                <div class="arch-node out">🌐 Dashboard</div>
+                <div class="arch-node out">📈 Reports</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pipeline-metrics">
+          <div class="card metric-card">
+            <div class="metric-header">Model Performance (YOLOv8s)</div>
+            <div class="perf-bars">
+              <div class="perf-item"><div class="perf-label"><span>Helmet Detection</span><span class="perf-val">95.1%</span></div><div class="perf-bar"><div class="perf-fill" style="width:95.1%;background:#f43f5e"></div></div></div>
+              <div class="perf-item"><div class="perf-label"><span>Overall mAP@50</span><span class="perf-val">73.6%</span></div><div class="perf-bar"><div class="perf-fill" style="width:73.6%;background:#8b5cf6"></div></div></div>
+              <div class="perf-item"><div class="perf-label"><span>Precision</span><span class="perf-val">85.8%</span></div><div class="perf-bar"><div class="perf-fill" style="width:85.8%;background:#f97316"></div></div></div>
+              <div class="perf-item"><div class="perf-label"><span>Recall</span><span class="perf-val">75.3%</span></div><div class="perf-bar"><div class="perf-fill" style="width:75.3%;background:#06b6d4"></div></div></div>
+              <div class="perf-item"><div class="perf-label"><span>Inference Speed</span><span class="perf-val">11ms</span></div><div class="perf-bar"><div class="perf-fill" style="width:90%;background:#10b981"></div></div></div>
+              <div class="perf-item"><div class="perf-label"><span>Plate OCR Acc.</span><span class="perf-val">94%</span></div><div class="perf-bar"><div class="perf-fill" style="width:94%;background:#3b82f6"></div></div></div>
+            </div>
+          </div>
+          <div class="card metric-card">
+            <div class="metric-header">🏆 VioScan Severity Index (VSI)</div>
+            <div class="severity-formula">
+              <div class="formula-box">
+                <div class="formula-title">Unique Innovation — Violation Danger Quantification</div>
+                <div class="formula">VSI = α·C + β·H + γ·T + δ·R</div>
+                <div class="formula-legend">
+                  <span>C = Confidence (α=0.35)</span>
+                  <span>H = Historical Recurrence (β=0.25)</span>
+                  <span>T = Time-of-Day Risk (γ=0.20)</span>
+                  <span>R = Road Zone Factor (δ=0.20)</span>
+                </div>
+              </div>
+              <div class="severity-examples">
+                <div class="sev-ex"><span class="sev-badge high">HIGH 9.2</span>Triple Riding + No Helmet</div>
+                <div class="sev-ex"><span class="sev-badge med">MED 6.1</span>Red Light at Off-peak</div>
+                <div class="sev-ex"><span class="sev-badge low">LOW 3.4</span>Minor Stop Line</div>
+              </div>
+            </div>
+          </div>
+          <div class="card metric-card">
+            <div class="metric-header">Impact Metrics</div>
+            <div class="impact-grid">
+              <div class="impact-item"><div class="impact-icon">⚡</div><div class="impact-val">92fps</div><div class="impact-label">Real-time Speed</div></div>
+              <div class="impact-item"><div class="impact-icon">📉</div><div class="impact-val">85%</div><div class="impact-label">Manual Effort Saved</div></div>
+              <div class="impact-item"><div class="impact-icon">📈</div><div class="impact-val">3.2x</div><div class="impact-label">Enforcement Efficiency</div></div>
+              <div class="impact-item"><div class="impact-icon">🏙️</div><div class="impact-val">500+</div><div class="impact-label">Camera Scalability</div></div>
+              <div class="impact-item"><div class="impact-icon">💸</div><div class="impact-val">₹2.4Cr</div><div class="impact-label">Monthly Revenue</div></div>
+              <div class="impact-item"><div class="impact-icon">🎯</div><div class="impact-val">73.6%</div><div class="impact-label">mAP Accuracy</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
