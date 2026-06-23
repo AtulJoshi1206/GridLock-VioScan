@@ -131,23 +131,32 @@ async def detect_violations(
                 det_str = json.dumps([{ "type": d["type"], "confidence": d["confidence"] } for d in detections])
                 
                 prompt = f"""
-                You are an automated traffic safety verifier.
+                You are an automated traffic safety AI officer.
                 Here are the YOLOv8 detections on this traffic image:
                 {det_str}
 
-                Perform a validation check of the image. For each detection, confirm if it is:
-                1. VERIFIED (correct detection)
-                2. FALSE_POSITIVE (incorrect detection)
+                Perform a visual validation of the image. For each detection, verify if it is:
+                - VERIFIED (correct violation detection)
+                - FALSE_POSITIVE (incorrect detection)
                 
-                Also identify any MISSING violations (specifically No-Helmet, Red Light, Triple Riding, Wrong Side, Illegal Parking).
+                Also, identify any MISSING violations in the image (specifically: No-Helmet, Red Light, Triple Riding, Wrong Side, Illegal Parking, No Seatbelt, Stop Line).
                 
+                For both verified and missing violations, determine how many people/vehicles are in violation and estimate their bounding box coordinates.
+                The bounding boxes must be normalized between 0.0 and 1.0 (relative to image width/height):
+                - "x": top-left x coordinate (0.0 to 1.0)
+                - "y": top-left y coordinate (0.0 to 1.0)
+                - "w": box width (0.0 to 1.0)
+                - "h": box height (0.0 to 1.0)
+
                 Return your response in structured JSON format EXACTLY like this:
                 {{
                   "verifications": [
-                    {{ "type": "No-Helmet", "status": "VERIFIED" }}
+                    {{ "type": "No-Helmet", "status": "VERIFIED", "bbox": {{ "x": 0.2, "y": 0.2, "w": 0.1, "h": 0.15 }} }}
                   ],
-                  "missing": [],
-                  "officer_note": "A short summary of what you verified in the image"
+                  "missing": [
+                    {{ "type": "Triple Riding", "bbox": {{ "x": 0.4, "y": 0.3, "w": 0.3, "h": 0.4 }} }}
+                  ],
+                  "officer_note": "A short summary of what you verified in the image, e.g., how many violations, who is responsible for fines, etc."
                 }}
                 """
                 from PIL import Image
@@ -185,9 +194,13 @@ async def detect_violations(
     if success and gemini_verified:
         # 1. Check verifications. If Gemini rules FALSE_POSITIVE, filter it out.
         verifications_map = {}
+        bbox_overrides = {}
         for ver in gemini_verified.get("verifications", []):
             if isinstance(ver, dict) and "type" in ver and "status" in ver:
-                verifications_map[ver["type"]] = ver["status"]
+                v_type = ver["type"]
+                verifications_map[v_type] = ver["status"]
+                if "bbox" in ver and isinstance(ver["bbox"], dict):
+                    bbox_overrides[v_type] = ver["bbox"]
         
         for det in detections:
             status = verifications_map.get(det["type"])
@@ -195,25 +208,44 @@ async def detect_violations(
                 # Discard it
                 print(f"Filtering out false positive: {det['type']}")
                 continue
+            
+            # If Gemini provides a bounding box override, use it!
+            if det["type"] in bbox_overrides:
+                gb = bbox_overrides[det["type"]]
+                gx, gy, gw, gh = gb.get("x", 0.3), gb.get("y", 0.3), gb.get("w", 0.2), gb.get("h", 0.25)
+                det["bbox"] = {
+                    "x": gx, "y": gy, "w": gw, "h": gh,
+                    "x1": gx, "y1": gy, "x2": gx + gw, "y2": gy + gh
+                }
+                print(f"Applying Gemini bbox override for {det['type']}")
+
             final_detections.append(det)
             
         # 2. Add missing detections flagged by Gemini
         existing_types = {d["type"] for d in final_detections}
         for item in gemini_verified.get("missing", []):
             mtype = None
+            g_bbox = None
             if isinstance(item, dict) and "type" in item:
                 mtype = item["type"]
+                if "bbox" in item and isinstance(item["bbox"], dict):
+                    g_bbox = item["bbox"]
             elif isinstance(item, str):
                 mtype = item
             
             if mtype and mtype not in existing_types:
                 # Add it with high confidence (Gemini detected it)
                 print(f"Adding missing violation from Gemini: {mtype}")
-                # Generate a mock bounding box near center
-                x = round(random.uniform(0.2, 0.4), 3)
-                y = round(random.uniform(0.2, 0.4), 3)
-                w = round(random.uniform(0.2, 0.3), 3)
-                h = round(random.uniform(0.2, 0.3), 3)
+                # Parse or generate bounding box
+                if g_bbox and all(k in g_bbox for k in ["x", "y", "w", "h"]):
+                    x, y, w, h = g_bbox["x"], g_bbox["y"], g_bbox["w"], g_bbox["h"]
+                else:
+                    # Generate a mock bounding box near center
+                    x = round(random.uniform(0.2, 0.4), 3)
+                    y = round(random.uniform(0.2, 0.4), 3)
+                    w = round(random.uniform(0.2, 0.3), 3)
+                    h = round(random.uniform(0.2, 0.3), 3)
+                
                 final_detections.append({
                     "type": mtype,
                     "confidence": 0.900,
