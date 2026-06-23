@@ -11,9 +11,7 @@ __pycache__/
 # OS generated files
 .DS_Store
 
-# Large model weights
-*.pt
-backend/weights/*.pt
+# Large model weights (allow backend/weights/best.pt but ignore others)
 best (1).pt
 
 # Evidence database and logs
